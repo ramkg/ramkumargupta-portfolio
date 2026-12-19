@@ -75,7 +75,7 @@ export const SITE = {
   location: 'India',
   email: 'ramgosaipur@gmail.com',
   linkedinUrl: 'https://www.linkedin.com/in/ramkumar-gupta/',
-  githubUrl: 'https://github.com/Ram786',
+  githubUrl: 'https://github.com/ramkg',
   // Keep null until a redacted, publication-safe public PDF is explicitly approved.
   approvedResumeUrl: null as string | null,
   seo: {
@@ -389,22 +389,22 @@ export const INDEPENDENT_EXPERIMENTS: readonly ArticleRecord[] = [
     evidenceLinks: [
       {
         label: 'Read the task',
-        href: 'https://github.com/Ram786/ts-agent-eval-bench/blob/da3fe2a0b56d64a9380d5d951c1d5d286283b9c7/tasks/01-iot-mqtt-idempotency-storm/instruction.md',
+        href: 'https://github.com/ramkg/ts-agent-eval-bench/blob/da3fe2a0b56d64a9380d5d951c1d5d286283b9c7/tasks/01-iot-mqtt-idempotency-storm/instruction.md',
         external: true,
       },
       {
         label: 'Inspect the four-worker test',
-        href: 'https://github.com/Ram786/ts-agent-eval-bench/blob/da3fe2a0b56d64a9380d5d951c1d5d286283b9c7/tasks/01-iot-mqtt-idempotency-storm/tests/adversarial.spec.ts',
+        href: 'https://github.com/ramkg/ts-agent-eval-bench/blob/da3fe2a0b56d64a9380d5d951c1d5d286283b9c7/tasks/01-iot-mqtt-idempotency-storm/tests/adversarial.spec.ts',
         external: true,
       },
       {
         label: 'View the CI run',
-        href: 'https://github.com/Ram786/ts-agent-eval-bench/actions/runs/48942275285',
+        href: 'https://github.com/ramkg/ts-agent-eval-bench/actions/runs/48942275285',
         external: true,
       },
       {
         label: 'Benchmark repository',
-        href: 'https://github.com/Ram786/ts-agent-eval-bench',
+        href: 'https://github.com/ramkg/ts-agent-eval-bench',
         external: true,
       },
     ],
@@ -480,32 +480,32 @@ export const INDEPENDENT_EXPERIMENTS: readonly ArticleRecord[] = [
     evidenceLinks: [
       {
         label: 'Inspect the evaluation runner',
-        href: 'https://github.com/Ram786/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/evals/run_ablation.py',
+        href: 'https://github.com/ramkg/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/evals/run_ablation.py',
         external: true,
       },
       {
         label: 'Read the saved results',
-        href: 'https://github.com/Ram786/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/evals/results/ablation_report.json',
+        href: 'https://github.com/ramkg/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/evals/results/ablation_report.json',
         external: true,
       },
       {
         label: 'View the 25 cases',
-        href: 'https://github.com/Ram786/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/evals/golden_dataset.json',
+        href: 'https://github.com/ramkg/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/evals/golden_dataset.json',
         external: true,
       },
       {
         label: 'Inspect the verifier',
-        href: 'https://github.com/Ram786/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/backend/resolveai/agent/verifier.py',
+        href: 'https://github.com/ramkg/resolve-ai/blob/4d7bfb70bcdea83bf388a3fbdd8b714ebfad2812/backend/resolveai/agent/verifier.py',
         external: true,
       },
       {
         label: 'View the CI run',
-        href: 'https://github.com/Ram786/resolve-ai/actions/runs/49139263667',
+        href: 'https://github.com/ramkg/resolve-ai/actions/runs/49139263667',
         external: true,
       },
       {
         label: 'ResolveAI repository',
-        href: 'https://github.com/Ram786/resolve-ai',
+        href: 'https://github.com/ramkg/resolve-ai',
         external: true,
       },
     ],
