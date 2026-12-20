@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { ArticleRecord } from '@/content/portfolio';
-import { buildArticleJsonLd } from '@/lib/seo';
+import { buildArticleJsonLd, serializeJsonLd } from '@/lib/seo';
 
 interface ArticleViewProps {
   article: ArticleRecord;
@@ -21,7 +21,7 @@ export function ArticleView({
       <main id="start" className="article" tabIndex={-1}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
         <article className="essay">
           <div>

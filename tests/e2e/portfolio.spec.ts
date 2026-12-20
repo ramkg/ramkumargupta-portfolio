@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+const LEGACY_HANDLE = ['ram', '786'].join('');
+
 const ROUTES = [
   '/',
   '/work/storefront',
@@ -71,12 +73,36 @@ test.describe('Core routing, metadata, and error-free hydration', () => {
         expect(ogImage).toMatch(/^https:\/\/www\.ramkg\.dev\/social\/.+\.png$/);
       }
 
-      // Verify JSON-LD parses cleanly
-      const jsonLdText = await page
-        .locator('script[type="application/ld+json"]')
-        .first()
-        .textContent();
-      expect(() => JSON.parse(jsonLdText || '')).not.toThrow();
+      // Verify all JSON-LD scripts parse cleanly and head includes site graph
+      const headJsonLd = page.locator('head script[type="application/ld+json"]');
+      expect(await headJsonLd.count()).toBe(1);
+      const allJsonLd = page.locator('script[type="application/ld+json"]');
+      const jsonLdCount = await allJsonLd.count();
+      expect(jsonLdCount).toBeGreaterThanOrEqual(1);
+      for (let i = 0; i < jsonLdCount; i++) {
+        const text = await allJsonLd.nth(i).textContent();
+        expect(() => JSON.parse(text || '')).not.toThrow();
+      }
+
+      // Verify footer identity links with rel="me noopener noreferrer"
+      const footerLinkedin = page.locator(
+        'footer a[href="https://www.linkedin.com/in/ramkumar-gupta/"]',
+      );
+      const footerGithub = page.locator(
+        'footer a[href="https://github.com/ramkg"]',
+      );
+      expect(await footerLinkedin.count()).toBe(1);
+      expect(await footerGithub.count()).toBe(1);
+      expect(await footerLinkedin.getAttribute('rel')).toBe(
+        'me noopener noreferrer',
+      );
+      expect(await footerGithub.getAttribute('rel')).toBe(
+        'me noopener noreferrer',
+      );
+
+      // Verify zero legacy handle references in rendered HTML
+      const renderedHtml = await page.content();
+      expect(renderedHtml.toLowerCase()).not.toContain(LEGACY_HANDLE);
 
       // Verify zero href="#" placeholders
       const emptyHashLinks = await page.locator('a[href="#"]').count();
@@ -145,9 +171,87 @@ test.describe('Core routing, metadata, and error-free hydration', () => {
     expect(sitemapText).not.toContain('#');
     expect(sitemapText).not.toContain('your-domain.com');
 
+    // llms.txt returns HTTP 200 with clean, factual summary
+    const llmsRes = await request.get('/llms.txt');
+    expect(llmsRes.status()).toBe(200);
+    const llmsText = await llmsRes.text();
+    expect(llmsText).toContain('https://www.ramkg.dev/');
+    expect(llmsText).toContain('https://github.com/ramkg');
+    expect(llmsText).toContain('https://www.linkedin.com/in/ramkumar-gupta/');
+    expect(llmsText.toLowerCase()).not.toContain(LEGACY_HANDLE);
+    expect(llmsText.toLowerCase()).not.toContain('chennai');
+
     // Old stale PDF must 404
     const stalePdf = await request.get('/Ramkumar_Gupta_Resume.pdf');
     expect(stalePdf.status()).toBe(404);
+  });
+
+  test('serves exactly one enriched Person JSON-LD node in raw SSR <head> on / with zero legacy handle matches', async ({
+    request,
+  }) => {
+    const res = await request.get('/');
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(html.toLowerCase()).not.toContain(LEGACY_HANDLE);
+
+    const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+    expect(headMatch).not.toBeNull();
+    const headHtml = headMatch![1];
+
+    const extractJsonLdBlocks = (source: string) => {
+      const blocks: unknown[] = [];
+      const re = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+      let match: RegExpExecArray | null;
+      while ((match = re.exec(source)) !== null) {
+        blocks.push(JSON.parse(match[1]));
+      }
+      return blocks;
+    };
+
+    const headBlocks = extractJsonLdBlocks(headHtml);
+    expect(headBlocks).toHaveLength(1);
+
+    const allBlocks = extractJsonLdBlocks(html);
+    const nodes: Record<string, unknown>[] = [];
+    for (const block of allBlocks) {
+      if (block && typeof block === 'object') {
+        const record = block as Record<string, unknown>;
+        if (Array.isArray(record['@graph'])) {
+          for (const item of record['@graph']) {
+            if (item && typeof item === 'object') {
+              nodes.push(item as Record<string, unknown>);
+            }
+          }
+        } else {
+          nodes.push(record);
+        }
+      }
+    }
+
+    const personNodes = nodes.filter((n) => n['@type'] === 'Person');
+    expect(personNodes).toHaveLength(1);
+
+    const person = personNodes[0];
+    expect(person['@id']).toBe('https://www.ramkg.dev/#person');
+    expect(person.name).toBe('Ramkumar Gupta');
+    expect(person.worksFor).toEqual({
+      '@type': 'Organization',
+      name: 'Chargebee',
+    });
+    expect(person.alumniOf).toEqual(
+      expect.arrayContaining([
+        { '@type': 'Organization', name: '7-Eleven Global Solution Centre' },
+      ]),
+    );
+    expect(person.alternateName).toEqual(
+      expect.arrayContaining(['Ram Kumar Gupta', 'ramkg']),
+    );
+    expect(person.sameAs).toEqual(
+      expect.arrayContaining([
+        'https://www.linkedin.com/in/ramkumar-gupta/',
+        'https://github.com/ramkg',
+      ]),
+    );
   });
 
   test('serves complete no-JS SSR Open Graph/Twitter metadata and accessible PNG banner to LinkedInBot', async ({
@@ -206,7 +310,7 @@ test.describe('Core routing, metadata, and error-free hydration', () => {
     expectSingleMeta('property', 'og:image:alt');
     const ogUrl = expectSingleMeta('property', 'og:url');
     expectSingleMeta('property', 'og:type', 'website');
-    expectSingleMeta('property', 'og:site_name', 'Ramkumar Gupta');
+    expectSingleMeta('property', 'og:site_name', 'ramkg.dev');
 
     expectSingleMeta('name', 'twitter:card', 'summary_large_image');
     expectSingleMeta('name', 'twitter:title', expectedTitle);

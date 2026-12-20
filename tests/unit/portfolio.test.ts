@@ -11,12 +11,18 @@ import {
   SITE,
 } from '@/content/portfolio';
 import {
+  PERSON_ID,
+  SITE_NAME,
+  WEBSITE_ID,
   buildArticleJsonLd,
   buildArticleMetadata,
   buildHomeJsonLd,
   buildHomeMetadata,
+  buildSiteJsonLd,
+  serializeJsonLd,
 } from '@/lib/seo';
 
+const LEGACY_HANDLE = ['ram', '786'].join('');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 function readPngDimensions(filePath: string): { width: number; height: number } {
@@ -116,6 +122,7 @@ describe('Portfolio content integrity and confidentiality gates', () => {
     const forbidden = [
       'your-domain.com',
       'builtbyram.dev',
+      LEGACY_HANDLE,
       'Hire Me',
       'Available for work',
       'Book a call',
@@ -196,17 +203,74 @@ describe('Portfolio content integrity and confidentiality gates', () => {
     }
   });
 
-  it('produces valid JSON-LD structured data for home and all articles', () => {
+  it('produces valid JSON-LD structured data for site graph, home, and all articles', () => {
+    const site = buildSiteJsonLd();
+    expect(site['@graph']).toHaveLength(2);
+
+    const [website, person] = site['@graph'];
+    expect(website['@type']).toBe('WebSite');
+    expect(website['@id']).toBe(WEBSITE_ID);
+    expect(website.name).toBe(SITE_NAME);
+    expect(website.alternateName).toEqual(
+      expect.arrayContaining(['Ramkumar Gupta', 'ramkg']),
+    );
+    expect(website.publisher).toEqual({ '@id': PERSON_ID });
+
+    expect(person['@type']).toBe('Person');
+    expect(person['@id']).toBe(PERSON_ID);
+    expect(person.name).toBe('Ramkumar Gupta');
+    expect(person.jobTitle).toBe('Lead Software Engineer');
+    expect(person.worksFor).toEqual({
+      '@type': 'Organization',
+      name: 'Chargebee',
+    });
+    expect(person.alumniOf).toEqual(
+      expect.arrayContaining([
+        { '@type': 'Organization', name: '7-Eleven Global Solution Centre' },
+        { '@type': 'Organization', name: 'Quantiphi' },
+      ]),
+    );
+    expect(person.alternateName).toEqual(
+      expect.arrayContaining(['Ram Kumar Gupta', 'ramkg', 'RamKG', 'Ram Gupta']),
+    );
+    expect(person.sameAs).toEqual([
+      'https://www.linkedin.com/in/ramkumar-gupta/',
+      'https://github.com/ramkg',
+    ]);
+    expect(person.homeLocation).toEqual({ '@type': 'Country', name: 'India' });
+    expect(person.image).toBe('https://www.ramkg.dev/og-image.png');
+
+    expect(serializeJsonLd({ x: '</script>' })).not.toContain('<');
+    expect(serializeJsonLd({ x: '</script>' })).toContain('\\u003c/script>');
+
     const home = buildHomeJsonLd();
-    expect(home['@graph']).toHaveLength(2);
-    expect(home['@graph'][1]['@type']).toBe('ProfilePage');
+    expect(home['@type']).toBe('ProfilePage');
+    expect(home.mainEntity).toEqual({ '@id': PERSON_ID });
+    expect(home.isPartOf).toEqual({ '@id': WEBSITE_ID });
 
     for (const article of ALL_ARTICLES) {
       const ld = buildArticleJsonLd(article);
       expect(ld['@type']).toBe('Article');
+      expect(ld.author).toEqual({ '@id': PERSON_ID });
       expect(ld.mainEntityOfPage).toBe(
         `https://www.ramkg.dev${article.seo.path}`,
       );
     }
+  });
+
+  it('publishes a concise, strictly factual public/llms.txt', () => {
+    const llmsPath = path.join(ROOT, 'public', 'llms.txt');
+    expect(fs.existsSync(llmsPath)).toBe(true);
+    const content = fs.readFileSync(llmsPath, 'utf8');
+    const lineCount = content.trimEnd().split(/\r?\n/).length;
+    expect(lineCount).toBeLessThan(40);
+    expect(content).toContain('https://www.ramkg.dev/');
+    expect(content).toContain('https://github.com/ramkg');
+    expect(content).toContain('https://www.linkedin.com/in/ramkumar-gupta/');
+    expect(content).toContain('ts-agent-eval-bench');
+    expect(content).toContain('resolve-ai');
+    expect(content.toLowerCase()).not.toContain(LEGACY_HANDLE);
+    expect(content.toLowerCase()).not.toContain('chennai');
+    expect(content).not.toContain(SITE.email);
   });
 });

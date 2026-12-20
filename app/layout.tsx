@@ -5,6 +5,7 @@ import './globals.css';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SITE } from '@/content/portfolio';
+import { SITE_NAME, buildSiteJsonLd, serializeJsonLd } from '@/lib/seo';
 import { THEME_COLORS, THEME_INIT_SCRIPT } from '@/lib/theme';
 
 const fraunces = localFont({
@@ -62,6 +63,14 @@ export const metadata: Metadata = {
   description: SITE.seo.description,
   authors: [{ name: SITE.name, url: `${SITE.origin}/` }],
   creator: SITE.name,
+  openGraph: {
+    siteName: SITE_NAME,
+    type: 'website',
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
 };
 
 export const viewport: Viewport = {
@@ -78,6 +87,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const siteJsonLd = serializeJsonLd(buildSiteJsonLd());
+
   return (
     <html
       lang="en"
@@ -87,6 +98,10 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: siteJsonLd }}
         />
       </head>
       <body>

@@ -12,7 +12,23 @@ export function SiteFooter() {
             Personal engineering notes · Independent experiments are my own.
           </span>
         </div>
-        <a href="#top">Back to top ↑</a>
+        <div className="foot-links">
+          <a
+            href={SITE.githubUrl}
+            target="_blank"
+            rel="me noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a
+            href={SITE.linkedinUrl}
+            target="_blank"
+            rel="me noopener noreferrer"
+          >
+            LinkedIn
+          </a>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </footer>
     </div>
   );

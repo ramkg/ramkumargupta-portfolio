@@ -1,0 +1,25 @@
+# Ramkumar Gupta (ramkg)
+
+> Ramkumar Gupta (also written Ram Kumar Gupta; handle `ramkg`) is a Lead Software Engineer at Chargebee (formerly Lead Engineer at 7-Eleven Global Solution Centre), based in India. He works across full-stack TypeScript, Node.js, React, PostgreSQL, AWS, distributed systems, and applied AI.
+
+## Official Profiles
+- Portfolio: https://www.ramkg.dev/
+- GitHub: https://github.com/ramkg
+- LinkedIn: https://www.linkedin.com/in/ramkumar-gupta/
+
+## Career Summary
+- Chargebee (2026–present): Lead Engineer — query performance and reliability of financial reports.
+- 7-Eleven Global Solution Centre (2022–2026): Lead Engineer — commerce engineering across storefront performance, localization, and order tracking.
+- Quantiphi (2018–2022): Full Stack Developer to Associate Technical Architect — cloud migrations, analytics, and access controls.
+- Servify (2017–2018): Product Engineer — CRM APIs and integrations for device service and parts management.
+- Accion Labs (2016–2017): Software Developer — administrative interfaces and recruitment application delivery.
+
+## Published Work & Case Studies
+- Storefront performance at 7-Eleven: https://www.ramkg.dev/work/storefront
+- Validating a historical data migration (Quantiphi): https://www.ramkg.dev/work/historical-data
+
+## Independent Experiments & Public Repositories
+- Testing retries across four workers (TypeScript + PostgreSQL): https://www.ramkg.dev/lab/event-order
+  - Source repository (`ts-agent-eval-bench`): https://github.com/ramkg/ts-agent-eval-bench
+- ResolveAI and the limits of retrieval (Applied AI / RAG / MCP): https://www.ramkg.dev/lab/resolve-ai
+  - Source repository (`resolve-ai`): https://github.com/ramkg/resolve-ai

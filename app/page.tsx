@@ -11,7 +11,11 @@ import {
   PROFESSIONAL_WORK,
   SITE,
 } from '@/content/portfolio';
-import { buildHomeJsonLd, buildHomeMetadata } from '@/lib/seo';
+import {
+  buildHomeJsonLd,
+  buildHomeMetadata,
+  serializeJsonLd,
+} from '@/lib/seo';
 
 export const metadata = buildHomeMetadata();
 
@@ -23,7 +27,7 @@ export default function HomePage() {
       <main id="start" tabIndex={-1}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
 
         <div className="hero">
